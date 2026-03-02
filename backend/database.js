@@ -1,14 +1,17 @@
 const mongoose = require('mongoose');
-require('dotenv').config();
+let isConnected = false;
 
 const connectDB = async () => {
+    if (isConnected) {
+        console.log('Usando conexión a BD existente');
+        return;
+    }
     try {
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log('MongoDB Atlas Conectado');
+        const db = await mongoose.connect(process.env.MONGO_URI);
+        isConnected = db.connections[0].readyState;
+        console.log('BD conectada');
     } catch (error) {
-        console.error('Error conectando a MongoDB:', error);
-        process.exit(1);
+        console.log('Error de conexión:', error);
     }
 };
-
 module.exports = connectDB;
